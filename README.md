@@ -7,12 +7,19 @@
 <p align="center">在电脑上打开 B 站链接，复制字幕或下载 SRT。</p>
 
 <p align="center">
-  <a href="https://github.com/dyxiguajun/bili-cc-extractor/releases">版本记录与源码</a> ·
-  <a href="#在电脑上运行">启动方式</a> ·
-  <a href="https://github.com/dyxiguajun/bili-cc-server">NAS、Chrome 与 Android 版</a>
+  <a href="#在电脑上运行">启动本机版</a> ·
+  <a href="https://github.com/dyxiguajun/bili-cc-server#部署到-nas">部署服务端版</a> ·
+  <a href="https://github.com/dyxiguajun/bili-cc-extractor/releases">版本记录与源码</a>
 </p>
 
 输入视频链接或 BV 号后，可以查看标题和封面、切换已有字幕轨，再复制字幕或保存为 SRT。程序在本机启动网页，已有字幕来自 B 站。
+
+## 选择版本
+
+| 你怎么用 | 从哪里开始 |
+| --- | --- |
+| 在一台电脑上粘贴视频链接或 BV 号，复制字幕或下载 SRT | [本机版](#在电脑上运行)。用 Python 启动本机网页。 |
+| 在 Chrome 里点一下当前视频，从 Android 分享提取，或让多台设备共用 | [服务端版](https://github.com/dyxiguajun/bili-cc-server#部署到-nas)。在 NAS 或 Linux 上用 Docker Compose 部署，客户端通过 HTTPS 连接。 |
 
 ## 在电脑上运行
 
@@ -33,3 +40,5 @@
 ## 开发
 
 运行服务后可在 <http://127.0.0.1:8000/docs> 查看 FastAPI 接口。macOS 启动器的分发包可以通过 [打包脚本](scripts/package-macos.sh)生成。源码采用 [MIT](LICENSE)。
+
+想在 MCP 客户端搜索 B 站视频或读取 CC 字幕，可以用 [GPTCH Search MCP](https://github.com/dyxiguajun/gptch-search-mcp#各平台能读什么)。
