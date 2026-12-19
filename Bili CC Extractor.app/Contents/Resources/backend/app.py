@@ -421,7 +421,7 @@ def proxy_image(url: str):
         u = bili.to_https((url or "").strip())
         if not u.startswith("https://"):
             raise HTTPException(status_code=400, detail="invalid image url")
-        r = requests.get(u, headers=bili.make_headers(), timeout=15)
+        r = requests.get(u, headers=bili.media_headers(), timeout=15)
         r.raise_for_status()
         content_type = r.headers.get("content-type", "image/jpeg")
         return Response(

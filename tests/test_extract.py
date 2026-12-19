@@ -5,7 +5,33 @@ from backend import bili
 
 # The launcher normally imports app from inside backend/, with ./static present.
 with patch.dict("sys.modules", bili=bili), patch("fastapi.staticfiles.StaticFiles"):
-    from backend.app import extract
+    from backend.app import extract, proxy_image
+
+
+class MediaTests(unittest.TestCase):
+    def test_srt_keeps_multiline_text_in_the_same_cue(self):
+        data = {"body": [
+            {"from": 0.125, "to": 1.8, "content": "第一行\r\n \r\n第二行\n\n第三行"},
+            {"from": 1.9, "to": 2.5, "content": "下一段"},
+        ]}
+        self.assertEqual(bili.subtitle_json_to_srt(data), (
+            "1\n00:00:00,125 --> 00:00:01,800\n第一行\n第二行\n第三行\n\n"
+            "2\n00:00:01,900 --> 00:00:02,500\n下一段\n"
+        ))
+
+    def test_public_media_requests_do_not_include_the_login_cookie(self):
+        with patch.object(bili, "get_cookie_value", return_value="synthetic"), patch("requests.get") as get:
+            get.return_value.headers = {"content-type": "image/png"}
+            get.return_value.content = b"image"
+            get.return_value.json.return_value = {"body": []}
+            proxy_image("https://i0.hdslb.com/bfs/face/example.png")
+            bili.fetch_subtitle_json("BV1234567890", "https://subtitle.hdslb.com/bfs/subtitle/example.json")
+            self.assertEqual(get.call_count, 2)
+            for request in get.call_args_list:
+                headers = request.kwargs["headers"]
+                self.assertNotIn("Cookie", headers)
+                self.assertIn("Referer", headers)
+            self.assertEqual(bili.make_headers()["Cookie"], "synthetic")
 
 
 class ExtractLanguageTests(unittest.TestCase):

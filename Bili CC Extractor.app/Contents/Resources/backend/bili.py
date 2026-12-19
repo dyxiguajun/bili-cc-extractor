@@ -107,15 +107,16 @@ def clear_cookie_value(clear_saved: bool = True) -> None:
         clear_profile_value()
 
 
-def make_headers(bvid: str = "") -> dict:
-    """
-    更像浏览器访问视频页：对字幕/封面更友好。
-    Cookie 仅保存在本机 backend/.bili_cookie，不会上传到任何服务器。
-    """
-    h = {
+def media_headers(bvid: str = "") -> dict:
+    """封面、头像和字幕使用公开请求头，不向媒体地址转发登录信息。"""
+    return {
         "User-Agent": UA,
         "Referer": f"https://www.bilibili.com/video/{bvid}" if bvid else "https://www.bilibili.com/",
     }
+
+
+def make_headers(bvid: str = "") -> dict:
+    h = media_headers(bvid)
     cookie = get_cookie_value()
     if cookie:
         h["Cookie"] = cookie
@@ -183,7 +184,7 @@ def fetch_subtitle_json(bvid: str, subtitle_url: str) -> dict:
     sep = "&" if "?" in u else "?"
     u = f"{u}{sep}_ts={int(time.time() * 1000)}"
 
-    r = requests.get(u, headers=make_headers(bvid), timeout=15)
+    r = requests.get(u, headers=media_headers(bvid), timeout=15)
     r.raise_for_status()
     return r.json()
 
@@ -218,6 +219,8 @@ def subtitle_json_to_srt(sub_json: dict) -> str:
         text = (it.get("content") or "").strip()
         if not text:
             continue
+        # SRT 用空行分隔字幕段，段内空白行会使播放器丢掉后续正文。
+        text = "\n".join(line for line in text.splitlines() if line.strip())
         out.append(str(idx))
         out.append(f"{_srt_time(start)} --> {_srt_time(end)}")
         out.append(text)
