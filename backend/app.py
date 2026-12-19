@@ -94,7 +94,7 @@ def extract(url: str, track: int = 0, debug: int = 0):
         good_sub_url = ""
         effective_track = None
 
-        max_retry = 8 if requested_track != 0 else 5  # 非中文轨多给点重试次数
+        max_retry = 8 if requested_track != 0 else 5  # 非默认轨多给点重试次数
 
         for attempt in range(max_retry):
             player = bili.fetch_player_info(info["bvid"], info["aid"], info["cid"])
@@ -122,47 +122,17 @@ def extract(url: str, track: int = 0, debug: int = 0):
                 time.sleep(0.25)
                 continue
 
-            # 下面继续你的时长校验/语言校验
             if not ok_by_duration(sub_json, chosen):
                 time.sleep(0.25)
                 continue
 
+            # 轨道顺序不代表语言；按实际选中轨道的语言码检查（如 ai-zh、en-US）。
             text_preview = bili.subtitle_json_to_text(sub_json)
-            lan = (chosen.get("lan") or "").lower()
-
-           
-            # 中文也建议加一层“中文字符比例”校验（避免英文轨/别的视频混入）
-            if requested_track == 0:
-                if bili.detect_lang_score(text_preview, "zh") < 0.02:
-                    time.sleep(0.25)
-                    continue
-
-            # 只有到这里才认领为 good_sub_json
-            good_sub_json = sub_json
-            good_chosen = chosen
-            good_sub_url = sub_url
-            break
-
-            # 1) 时长校验不过：继续重试
-            if not ok_by_duration(sub_json, chosen):
-                time.sleep(0.35)
+            lan = (chosen.get("lan") or "").lower().removeprefix("ai-").split("-", 1)[0]
+            threshold = {"zh": 0.02, "ja": 0.002, "en": 0.01}.get(lan)
+            if threshold is not None and bili.detect_lang_score(text_preview, lan) < threshold:
+                time.sleep(0.25)
                 continue
-
-            # 2) 语言一致性校验：避免“日语/英文轨却返回中文”
-            text_preview = bili.subtitle_json_to_text(sub_json)
-            lan = (chosen.get("lan") or "").lower()
-
-            if "ja" in lan:
-                # 日语轨：要求至少一点假名
-                if bili.detect_lang_score(text_preview, "ja") < 0.002:
-                    time.sleep(0.35)
-                    continue
-
-            if "en" in lan:
-                # 英文轨：要求有一定比例字母（先放宽到 1%）
-                if bili.detect_lang_score(text_preview, "en") < 0.01:
-                    time.sleep(0.35)
-                    continue
 
             # 通过全部校验，认领为最终结果
             good_sub_json = sub_json
