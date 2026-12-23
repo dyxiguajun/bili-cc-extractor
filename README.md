@@ -39,6 +39,6 @@
 
 ## 开发
 
-运行服务后可在 <http://127.0.0.1:8000/docs> 查看 FastAPI 接口。macOS 启动器的分发包可以通过 [打包脚本](scripts/package-macos.sh)生成。源码采用 [MIT](LICENSE)。
+运行服务后可在 <http://127.0.0.1:8000/docs> 查看 FastAPI 接口。macOS 启动器的分发包可以通过 [打包脚本](scripts/package-macos.sh)生成。项目自有源码采用 [MIT + NO CLAUDE (MITNC-1.0)](LICENSE)。
 
 想在 MCP 客户端搜索 B 站视频或读取 CC 字幕，可以用 [GPTCH Search MCP](https://github.com/dyxiguajun/gptch-search-mcp#各平台能读什么)。
