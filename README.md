@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/app-icon.png" alt="Bili CC Extractor 的 macOS 应用图标" width="104">
+  <img src="docs/images/app-icon.png" alt="Bili CC Extractor 的 macOS 应用图标" width="72">
 </p>
 
 <h1 align="center">Bili CC Extractor</h1>
@@ -12,7 +12,12 @@
   <a href="https://github.com/dyxiguajun/bili-cc-extractor/releases">版本记录与源码</a>
 </p>
 
-输入视频链接或 BV 号后，可以查看标题和封面、切换已有字幕轨，再复制字幕或保存为 SRT。程序在本机启动网页，已有字幕来自 B 站。
+<p align="center">
+  <img src="docs/images/extractor.png" alt="本机版网页：输入 BV 号后选择中文字幕轨，预览字幕，再一键复制或下载 SRT" width="700">
+  <br><sub>本机网页预览。BV 号、标题和字幕来自本地示例，未请求 B 站。</sub>
+</p>
+
+程序在本机启动网页。输入视频链接或 BV 号后，可以查看标题和封面、切换 B 站已有的字幕轨，再复制字幕或保存为 SRT。
 
 ## 选择版本
 
