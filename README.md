@@ -23,7 +23,9 @@
 
 ## 在电脑上运行
 
-需要 Python 3.10 或更新版本。克隆仓库或从 Releases 下载源码后，按系统启动。
+需要 Python 3.10 或更新版本。建议克隆仓库或下载并解压 [main 分支源码](https://github.com/dyxiguajun/bili-cc-extractor/archive/refs/heads/main.zip)。
+
+相比 [v1.3.2](https://github.com/dyxiguajun/bili-cc-extractor/releases/tag/v1.3.2)，主分支按所选轨道的语言标记校验中、英、日文字幕，不再默认第一轨是中文。导出 SRT 时，同一时间段的多行字幕会保留在一起。请求封面、头像和字幕文件时不再携带登录 Cookie。
 
 | 系统 | 启动方式 |
 | --- | --- |
@@ -31,11 +33,15 @@
 | macOS | 打开 `Bili CC Extractor.app`。也可以在仓库根目录运行 `bash scripts/start-macos.sh`。 |
 | Linux | 在仓库根目录运行 `bash scripts/start-linux.sh`。 |
 
-首次启动会安装依赖。服务起来后访问 <http://127.0.0.1:8000/>。要结束后台服务，可在网页的头像菜单里选「关闭程序」。macOS 启动器的更多说明见 [README-macOS.txt](README-macOS.txt)。
+首次启动会安装依赖。打开 <http://127.0.0.1:8000/>，粘贴 BV 号或含 BV 号的视频链接，点「提取」。多分 P 视频请保留 `?p=2` 这样的参数；只有 `b23.tv` 短链接时，先在浏览器打开，再复制完整地址。
+
+关闭网页不会停止后台服务。要退出，请在网页的头像菜单里选「关闭程序」。macOS 启动器的更多说明见 [README-macOS.txt](README-macOS.txt)。
 
 ## 视频需要登录时
 
-点「扫码登录」，在哔哩哔哩 App 里扫描二维码并确认。会话保存在本机的 `backend/.bili_cookie`。调试或截图时请隐藏 Cookie，手动 Cookie 入口可作为备用。
+点「扫码登录」，在哔哩哔哩 App 里扫描二维码并确认。默认勾选「记住我」；取消勾选后，本次扫码登录只在服务运行期间有效。用启动脚本时，保存的 Cookie 位于项目的 `backend/.bili_cookie`；用 macOS App 时，位于 `~/Library/Application Support/Bili CC Extractor/backend/.bili_cookie`。
+
+头像菜单里可选「清空Cookie」删除已保存的登录信息，也可用「手动Cookie」作为备用。调试或截图时请隐藏 Cookie。
 
 ## 开发
 
