@@ -4,12 +4,20 @@
 
 <h1 align="center">Bili CC Extractor</h1>
 
-<p align="center">在电脑上打开 B 站链接，复制字幕或下载 SRT。</p>
+<p align="center">粘贴 B 站链接或 BV 号，选择字幕轨，复制全文或下载 SRT。</p>
+
+<p align="center">
+  <a href="backend/app.py"><img src="https://img.shields.io/badge/Python-306998?style=flat&amp;logo=python&amp;logoColor=white" alt="Python"></a>
+  <a href="backend/app.py"><img src="https://img.shields.io/badge/FastAPI-00766C?style=flat&amp;logo=fastapi&amp;logoColor=white" alt="FastAPI"></a>
+  <a href="backend/requirements.txt"><img src="https://img.shields.io/badge/Uvicorn-3A5160?style=flat" alt="Uvicorn"></a>
+  <a href="backend/static/app.js"><img src="https://img.shields.io/badge/JavaScript-364154?style=flat&amp;logo=javascript&amp;logoColor=white" alt="JavaScript"></a>
+</p>
 
 <p align="center">
   <a href="#在电脑上运行">启动本机版</a> ·
   <a href="https://github.com/dyxiguajun/bili-cc-server#部署到-nas">部署服务端版</a> ·
-  <a href="https://github.com/dyxiguajun/bili-cc-extractor/releases">版本记录与源码</a>
+  <a href="https://github.com/dyxiguajun/bili-cc-extractor/releases">版本记录与源码</a> ·
+  <a href="#技术栈与源码">技术栈与源码</a>
 </p>
 
 <p align="center">
@@ -47,6 +55,14 @@
 点「扫码登录」，在哔哩哔哩 App 里扫描二维码并确认。默认勾选「记住我」；取消勾选后，本次扫码登录只在服务运行期间有效。用启动脚本时，保存的 Cookie 位于项目的 `backend/.bili_cookie`；用 macOS App 时，位于 `~/Library/Application Support/Bili CC Extractor/backend/.bili_cookie`。
 
 头像菜单里可选「清空Cookie」删除已保存的登录信息，也可用「手动Cookie」作为备用。调试或截图时请隐藏 Cookie。
+
+## 技术栈与源码
+
+| 功能 | 实现 |
+| --- | --- |
+| 本机服务 | [FastAPI 入口](backend/app.py) 处理提取请求和 SRT 下载，由 [Uvicorn](backend/requirements.txt) 运行。 |
+| 字幕处理 | [Python 字幕模块](backend/bili.py) 解析视频分 P、获取字幕轨并格式化时间码。 |
+| 网页交互 | [页面模板](backend/templates/index.html) 和 [前端脚本](backend/static/app.js) 提供预览、切轨和复制。 |
 
 ## 开发
 
