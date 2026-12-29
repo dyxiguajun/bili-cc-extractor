@@ -52,9 +52,11 @@
 
 ## 视频需要登录时
 
-点「扫码登录」，在哔哩哔哩 App 里扫描二维码并确认。默认勾选「记住我」；取消勾选后，本次扫码登录只在服务运行期间有效。用启动脚本时，保存的 Cookie 位于项目的 `backend/.bili_cookie`；用 macOS App 时，位于 `~/Library/Application Support/Bili CC Extractor/backend/.bili_cookie`。
+扫码时默认勾选「记住我」。取消勾选只会阻止**本次扫码**的登录信息写入磁盘，之前保存的登录信息仍会保留。选择「手动Cookie」提交时，网页始终会请求保存到本机。
 
-头像菜单里可选「清空Cookie」删除已保存的登录信息，也可用「手动Cookie」作为备用。调试或截图时请隐藏 Cookie。
+启动脚本将 Cookie 明文保存在项目的 `backend/.bili_cookie`。macOS App 使用 `~/Library/Application Support/Bili CC Extractor/backend/.bili_cookie`。登录资料还可能写入同目录的 `.bili_profile.json`。
+
+要移除已保存的登录信息，请在头像菜单选「清空Cookie」。不要分享这些文件，调试和截图前请隐藏 Cookie。
 
 ## 技术栈与源码
 
