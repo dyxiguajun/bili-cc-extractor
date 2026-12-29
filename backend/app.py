@@ -64,8 +64,7 @@ def extract(url: str, track: int = 0, debug: int = 0):
                 # UP 手动字幕可能不全：宽松一些
                 return (max_to >= expected * 0.30) and (max_to <= expected * 1.50)
             
-        def subtitle_fingerprint(sub_json: dict) -> str:
-            txt = bili.subtitle_json_to_text(sub_json)
+        def subtitle_fingerprint(txt: str) -> str:
             # 只取前3000字符做指纹，够区分不同视频
             s = txt[:3000].encode("utf-8", errors="ignore")
             return hashlib.sha1(s).hexdigest()
@@ -73,16 +72,18 @@ def extract(url: str, track: int = 0, debug: int = 0):
         def fetch_stable_subtitle(bvid: str, sub_url: str):
             """同一URL抓两次，要求内容一致，否则视为不稳定（疑似串台/抖动）"""
             j1 = bili.fetch_subtitle_json(bvid, sub_url)
-            h1 = subtitle_fingerprint(j1)
+            h1 = subtitle_fingerprint(bili.subtitle_json_to_text(j1))
+            del j1
 
             time.sleep(0.12)
 
             j2 = bili.fetch_subtitle_json(bvid, sub_url)
-            h2 = subtitle_fingerprint(j2)
+            text = bili.subtitle_json_to_text(j2)
+            h2 = subtitle_fingerprint(text)
 
             if h1 != h2:
                 return None, None  # 不稳定
-            return j2, h2
+            return j2, text
 
         tracks = []
         need_login = None
@@ -116,7 +117,7 @@ def extract(url: str, track: int = 0, debug: int = 0):
                 time.sleep(0.25)
                 continue
 
-            sub_json, fp = fetch_stable_subtitle(info["bvid"], sub_url)
+            sub_json, text_preview = fetch_stable_subtitle(info["bvid"], sub_url)
             if sub_json is None:
                 # 同一URL两次内容不一致：高度怀疑串台/抖动，直接重试
                 time.sleep(0.25)
@@ -127,7 +128,6 @@ def extract(url: str, track: int = 0, debug: int = 0):
                 continue
 
             # 轨道顺序不代表语言；按实际选中轨道的语言码检查（如 ai-zh、en-US）。
-            text_preview = bili.subtitle_json_to_text(sub_json)
             lan = (chosen.get("lan") or "").lower().removeprefix("ai-").split("-", 1)[0]
             threshold = {"zh": 0.02, "ja": 0.002, "en": 0.01}.get(lan)
             if threshold is not None and bili.detect_lang_score(text_preview, lan) < threshold:
@@ -172,7 +172,7 @@ def extract(url: str, track: int = 0, debug: int = 0):
                 })
             return resp
 
-        text = bili.subtitle_json_to_text(good_sub_json)
+        text = text_preview
 
         resp = {
             "title": info["title"],
