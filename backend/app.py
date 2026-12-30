@@ -470,4 +470,6 @@ def download_srt(url: str, track: int = 0):
 
     sub_json = bili.fetch_subtitle_json(info["bvid"], sub_url)
     srt = bili.subtitle_json_to_srt(sub_json)
+    if not srt:
+        return PlainTextResponse("No valid timed subtitles available.", status_code=422)
     return PlainTextResponse(srt, media_type="text/plain; charset=utf-8")

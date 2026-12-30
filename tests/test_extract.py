@@ -5,10 +5,28 @@ from backend import bili
 
 # The launcher normally imports app from inside backend/, with ./static present.
 with patch.dict("sys.modules", bili=bili), patch("fastapi.staticfiles.StaticFiles"):
-    from backend.app import extract, proxy_image
+    from backend.app import download_srt, extract, proxy_image
 
 
 class MediaTests(unittest.TestCase):
+    def test_download_rejects_an_empty_srt_after_invalid_rows_are_skipped(self):
+        info = {"bvid": "BV1234567890", "aid": 1, "cid": 2}
+        player = {"subtitle": {"subtitles": [{"subtitle_url": "fixture"}]}}
+        with (
+            patch.object(bili, "extract_with_tracks", return_value=info),
+            patch.object(bili, "fetch_player_info", return_value=player),
+            patch.object(bili, "fetch_subtitle_json", return_value={"body": [{"content": "text", "to": "bad"}]}),
+        ):
+            self.assertEqual(download_srt("fixture").status_code, 422)
+
+    def test_discarded_cues_do_not_change_duration_validation(self):
+        rows = [{"from": 0, "to": 10, "content": "valid"},
+                {"from": 30, "to": 20, "content": "reversed"},
+                {"from": "bad", "to": 100, "content": "invalid start"},
+                {"from": 1, "to": 999, "content": " "}]
+        self.assertEqual(bili.subtitle_max_to_seconds({"body": rows}), 10)
+        self.assertEqual(bili.subtitle_max_to_seconds({"body": rows[1:]}), 0)
+
     def test_damaged_cues_do_not_lose_the_valid_remainder(self):
         body = [None, "bad", {"content": 42}, {"from": -1, "to": 0, "content": "no timing"},
                 {"from": 4, "to": 2, "content": "reversed"}]

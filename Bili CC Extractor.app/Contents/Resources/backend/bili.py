@@ -227,9 +227,7 @@ def _srt_time(t: float) -> str:
     return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
 
 
-def subtitle_json_to_srt(sub_json: dict) -> str:
-    out = []
-    idx = 1
+def _timed_cues(sub_json):
     for it in _rows(sub_json):
         text = _content(it)
         if not text:
@@ -238,13 +236,18 @@ def subtitle_json_to_srt(sub_json: dict) -> str:
         end = _seconds(it.get("to"))
         if start is None or end is None or end < start:
             continue
+        yield start, end, text
+
+
+def subtitle_json_to_srt(sub_json: dict) -> str:
+    out = []
+    for idx, (start, end, text) in enumerate(_timed_cues(sub_json), 1):
         # SRT 用空行分隔字幕段，段内空白行会使播放器丢掉后续正文。
         text = "\n".join(line for line in text.splitlines() if line.strip())
         out.append(str(idx))
         out.append(f"{_srt_time(start)} --> {_srt_time(end)}")
         out.append(text)
         out.append("")
-        idx += 1
     return "\n".join(out)
 
 
@@ -283,8 +286,8 @@ def extract_with_tracks(url: str) -> dict:
     }
 
 def subtitle_max_to_seconds(sub_json: dict) -> float:
-    ends = (_seconds(item.get("to")) for item in _rows(sub_json))
-    return max((end for end in ends if end is not None), default=0.0)
+    # Duration checks must use the same valid cues as the SRT export.
+    return max((end for _, end, _ in _timed_cues(sub_json)), default=0.0)
 
 
 def detect_lang_score(text: str, lang: str) -> float:
