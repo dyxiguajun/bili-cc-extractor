@@ -9,6 +9,24 @@ with patch.dict("sys.modules", bili=bili), patch("fastapi.staticfiles.StaticFile
 
 
 class MediaTests(unittest.TestCase):
+    def test_damaged_cues_do_not_lose_the_valid_remainder(self):
+        body = [None, "bad", {"content": 42}, {"from": -1, "to": 0, "content": "no timing"},
+                {"from": 4, "to": 2, "content": "reversed"}]
+        for invalid in (None, "NaN", "inf", 1e308, 10 ** 500, False, {}, []):
+            body.append({"from": 0, "to": invalid, "content": "text"})
+        body.extend([{"to": "3.25", "content": "首段"}, {"from": "3.5", "to": 5, "content": "末段"}])
+        data = {"body": body}
+        self.assertEqual(bili.subtitle_max_to_seconds(data), 5)
+        self.assertTrue(bili.subtitle_json_to_text(data).startswith("no timing\nreversed"))
+        self.assertEqual(bili.subtitle_json_to_srt(data), (
+            "1\n00:00:00,000 --> 00:00:03,250\n首段\n\n"
+            "2\n00:00:03,500 --> 00:00:05,000\n末段\n"
+        ))
+        for data in (None, {}, {"body": None}, {"body": "invalid"}):
+            self.assertEqual(bili.subtitle_json_to_text(data), "")
+            self.assertEqual(bili.subtitle_json_to_srt(data), "")
+            self.assertEqual(bili.subtitle_max_to_seconds(data), 0)
+
     def test_srt_keeps_multiline_text_in_the_same_cue(self):
         data = {"body": [
             {"from": 0.125, "to": 1.8, "content": "第一行\r\n \r\n第二行\n\n第三行"},

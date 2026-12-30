@@ -1,3 +1,4 @@
+import math
 import os
 import re
 import json
@@ -188,14 +189,31 @@ def fetch_subtitle_json(bvid: str, subtitle_url: str) -> dict:
     r.raise_for_status()
     return r.json()
 
+def _rows(sub_json):
+    body = sub_json.get("body") if isinstance(sub_json, dict) else None
+    if isinstance(body, list):
+        for item in body:
+            if isinstance(item, dict):
+                yield item
+
+
+def _content(item):
+    value = item.get("content")
+    return value.strip() if isinstance(value, str) else ""
+
+
+def _seconds(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        seconds = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    return seconds if seconds >= 0 and math.isfinite(seconds * 1000) else None
+
+
 def subtitle_json_to_text(sub_json: dict) -> str:
-    items = sub_json.get("body", [])
-    lines = []
-    for it in items:
-        content = (it.get("content") or "").strip()
-        if content:
-            lines.append(content)
-    return "\n".join(lines)
+    return "\n".join(filter(None, map(_content, _rows(sub_json))))
 
 
 def _srt_time(t: float) -> str:
@@ -210,14 +228,15 @@ def _srt_time(t: float) -> str:
 
 
 def subtitle_json_to_srt(sub_json: dict) -> str:
-    items = sub_json.get("body", [])
     out = []
     idx = 1
-    for it in items:
-        start = float(it.get("from", 0))
-        end = float(it.get("to", 0))
-        text = (it.get("content") or "").strip()
+    for it in _rows(sub_json):
+        text = _content(it)
         if not text:
+            continue
+        start = _seconds(it.get("from", 0))
+        end = _seconds(it.get("to"))
+        if start is None or end is None or end < start:
             continue
         # SRT 用空行分隔字幕段，段内空白行会使播放器丢掉后续正文。
         text = "\n".join(line for line in text.splitlines() if line.strip())
@@ -264,12 +283,9 @@ def extract_with_tracks(url: str) -> dict:
     }
 
 def subtitle_max_to_seconds(sub_json: dict) -> float:
-    body = sub_json.get("body", []) or []
-    if not body:
-        return 0.0
-    return max(float(it.get("to", 0) or 0) for it in body)
+    ends = (_seconds(item.get("to")) for item in _rows(sub_json))
+    return max((end for end in ends if end is not None), default=0.0)
 
-import re
 
 def detect_lang_score(text: str, lang: str) -> float:
     """
